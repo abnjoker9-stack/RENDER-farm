@@ -1,4 +1,4 @@
-import { TAU, clamp, lerp, rng, rg, lg, glow, add, sub, mul, norm, len, sstep, hash, noise1 } from './core.js';
+import { TAU, clamp, lerp, rng, rg, lg, glow, add, sub, mul, norm, len, sstep, hash, noise1, EASE } from './core.js';
 import { shade, INK } from './v5.js';
 import { mk, soft, grainTile } from './bg5.js';
 const W = 1080, H = 1920;
@@ -84,17 +84,84 @@ export function floatRocks(ctx, c, t, a, seed, n = 14, rad = 380, lift = 1) {
     const P = []; for (let k = 0; k < 5; k++) { const b = k / 5 * TAU + R() + t * 0.3; P.push([x + Math.cos(b) * s, y + Math.sin(b) * s]); }
     ctx.globalAlpha = a; shade(ctx, P, { base: '#3a3240', shade: '#17121b', size: s, ink: 2, rimW: 2 }, DL); ctx.globalAlpha = 1; }
 }
-// energy orbs
+// energy orbs (v5.2: volumetric, filaments, lightning, motes, lens streak)
+export function bolt(ctx, x0, y0, x1, y1, seed, w = 4, col = '255,40,40', inner = '255,240,240', jag = 0.25) {
+  const R = rng(seed), n = 10, pts = [[x0, y0]]; const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  for (let i = 1; i < n; i++) { const u = i / n, o = (R() - 0.5) * L * jag; pts.push([x0 + dx * u + nx * o, y0 + dy * u + ny * o]); } pts.push([x1, y1]);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [lw, c] of [[w * 3.2, `rgba(${col},.3)`], [w, `rgba(${col},1)`], [w * 0.35, `rgba(${inner},1)`]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+  ctx.restore(); return pts;
+}
+const OC = { blue: ['30,110,255', '120,210,255', '#f2fcff', -1], red: ['255,30,20', '255,140,90', '#fff6ee', 1], purple: ['140,30,255', '225,140,255', '#ffffff', 1] };
 export function orb(ctx, p, r, kind, t, a = 1) {
-  if (r <= 0 || a <= 0) return;
-  const C = { blue: ['40,120,255', '150,220,255', '#e8f8ff'], red: ['255,40,40', '255,150,120', '#fff0e8'], purple: ['150,40,255', '220,140,255', '#fff4ff'] }[kind];
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
-  glow(ctx, p[0], p[1], r * 3.2, C[0], 0.45); glow(ctx, p[0], p[1], r * 1.6, C[1], 0.6);
-  ctx.strokeStyle = `rgba(${C[1]},.8)`; ctx.lineWidth = Math.max(2, r * 0.06);
-  for (let i = 0; i < 7; i++) { const an = t * (kind === 'blue' ? -6 : 6) + i * 0.9; ctx.beginPath(); ctx.arc(p[0], p[1], r * (0.55 + 0.12 * Math.sin(i * 2 + t * 5)), an, an + 1.6); ctx.stroke(); }
+  if (r <= 0 || a <= 0) return; const C = OC[kind]; const dir = C[3]; const [x, y] = p;
+  ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
+  // volumetric halo (layered)
+  glow(ctx, x, y, r * 5.5, C[0], 0.22); glow(ctx, x, y, r * 3.2, C[0], 0.45); glow(ctx, x, y, r * 1.7, C[1], 0.7);
+  // light rays
+  const RR = rng(kind.length * 7 + Math.floor(t * 12));
+  for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + t * 0.4 * dir + RR() * 0.2, L = r * (2.2 + RR() * 2.6), w = r * (0.05 + RR() * 0.1);
+    ctx.fillStyle = lg(ctx, x, y, x + Math.cos(an) * L, y + Math.sin(an) * L, [[0, `rgba(${C[1]},.35)`], [1, `rgba(${C[1]},0)`]]);
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(an + 1.57) * w, y + Math.sin(an + 1.57) * w); ctx.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); ctx.lineTo(x - Math.cos(an + 1.57) * w, y - Math.sin(an + 1.57) * w); ctx.fill(); }
+  // spiral filaments
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) { const ph = t * 4.5 * dir + i * TAU / 9; ctx.beginPath();
+    for (let k = 0; k <= 26; k++) { const u = k / 26, rr = r * (1.9 - 1.45 * u), an = ph + u * 3.4 * dir; const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr * 0.92; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.strokeStyle = `rgba(${C[1]},${0.55})`; ctx.lineWidth = Math.max(1.5, r * 0.045); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(0.8, r * 0.015); ctx.stroke(); }
+  // motes (blue: in-flow, red: out-flow)
+  for (let i = 0; i < 46; i++) { const ph = (t * (0.9 + hash(i) * 1.2) + hash(i + 3)) % 1, an = hash(i + 7) * TAU + t * 0.6 * dir; const u = dir < 0 ? 1 - ph : ph; const rr = r * (0.7 + u * 3.0);
+    const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; const al = Math.sin(ph * Math.PI);
+    ctx.fillStyle = `rgba(${C[1]},${al})`; ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, r * 0.035) * (1 + hash(i + 9)), 0, TAU); ctx.fill(); }
+  // crackling lightning
+  for (let i = 0; i < 4; i++) { const sd = i * 31 + Math.floor(t * 18); if (hash(sd) < 0.35) continue; const an = hash(sd + 1) * TAU, L = r * (1.3 + hash(sd + 2) * 1.6);
+    bolt(ctx, x + Math.cos(an) * r * 0.5, y + Math.sin(an) * r * 0.5, x + Math.cos(an + 0.4) * L, y + Math.sin(an + 0.4) * L, sd, Math.max(1.5, r * 0.035), C[0], '255,255,255', 0.35); }
+  // anamorphic streak
+  ctx.fillStyle = lg(ctx, x - r * 6, y, x + r * 6, y, [[0, `rgba(${C[1]},0)`], [0.5, `rgba(${C[1]},.55)`], [1, `rgba(${C[1]},0)`]]); ctx.fillRect(x - r * 6, y - r * 0.05, r * 12, r * 0.1);
+  // body + hot core
   ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = rg(ctx, p[0], p[1], 0, r * 0.6, [[0, C[2]], [0.6, `rgba(${C[1]},1)`], [1, `rgba(${C[1]},0)`]]); ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.6, 0, TAU); ctx.fill();
-  if (kind === 'purple') { ctx.fillStyle = 'rgba(20,0,40,.85)'; ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.32, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = r * 0.03; ctx.stroke(); }
+  ctx.fillStyle = rg(ctx, x, y, 0, r * 0.75, [[0, C[2]], [0.35, C[2]], [0.7, `rgba(${C[1]},1)`], [1, `rgba(${C[0]},0)`]]); ctx.beginPath(); ctx.arc(x, y, r * 0.75, 0, TAU); ctx.fill();
+  if (kind === 'purple') { ctx.fillStyle = rg(ctx, x, y, 0, r * 0.42, [[0, 'rgba(5,0,15,1)'], [0.8, 'rgba(30,0,60,.95)'], [1, 'rgba(120,40,255,0)']]); ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#fff'; ctx.lineWidth = r * 0.035; ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, TAU); ctx.stroke();
+    // twin interference rings (blue + red)
+    for (const [c, d] of [['80,170,255', 1], ['255,70,60', -1]]) { ctx.strokeStyle = `rgba(${c},.8)`; ctx.lineWidth = r * 0.04; ctx.beginPath(); ctx.ellipse(x, y, r * 1.15, r * 0.35, t * 2 * d, 0, TAU); ctx.stroke(); } }
+  ctx.restore();
+}
+// impact star + sparks (cinematic clash)
+export function impact(ctx, x, y, age, s = 1, rgb = '255,255,255', seed = 1) {
+  if (age < 0 || age > 0.5) return; const u = clamp(age / 0.5, 0, 1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 260 * s * (0.6 + u), rgb, (1 - u) * 0.95);
+  const R = rng(seed); ctx.fillStyle = `rgba(255,255,255,${1 - u})`;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + R() * 0.3, L = (90 + R() * 220) * s * (0.5 + EASE.o(u)), w = (8 + R() * 12) * s * (1 - u);
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a + 1.57) * w, y + Math.sin(a + 1.57) * w); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.lineTo(x - Math.cos(a + 1.57) * w, y - Math.sin(a + 1.57) * w); ctx.fill(); }
+  ctx.strokeStyle = `rgba(${rgb},${1 - u})`; ctx.lineWidth = 12 * s * (1 - u); ctx.beginPath(); ctx.arc(x, y, (30 + 300 * EASE.o(u)) * s, 0, TAU); ctx.stroke();
+  ctx.restore();
+  if (u < 0.2) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - u * 5)})`; ctx.beginPath(); ctx.arc(x, y, 40 * s, 0, TAU); ctx.fill(); }
+}
+export function sparks(ctx, x, y, age, n = 30, seed = 1, rgb = '255,220,160', spd = 900, g = 900, s = 1) {
+  if (age < 0 || age > 1.2) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const a = hash(seed * 11 + i) * TAU, v = spd * (0.3 + hash(seed + i * 3) * 0.9) * s, life = 0.4 + hash(i + seed * 5) * 0.7; if (age > life) continue;
+    const tt = age, px = x + Math.cos(a) * v * tt, py = y + Math.sin(a) * v * tt + g * tt * tt, al = 1 - tt / life;
+    ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.lineWidth = (2 + hash(i) * 3) * s; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - Math.cos(a) * v * 0.035, py - (Math.sin(a) * v + g * tt * 2) * 0.035); ctx.stroke(); }
+  ctx.restore();
+}
+// manga impact frame: B/W crush of the current frame + radial ink lines + one colour accent
+let MF;
+export function mangaFrame(ctx, c, fr, rgb = '120,200,255') {
+  if (!MF) MF = mk(W / 2, H / 2); const mx = MF.getContext('2d', { willReadFrequently: true }); mx.drawImage(ctx.canvas, 0, 0, W / 2, H / 2);
+  const id = mx.getImageData(0, 0, W / 2, H / 2), d = id.data; const inv = fr % 2 === 0;
+  for (let i = 0; i < d.length; i += 4) { const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; let v = l > 95 ? 255 : 0; if (inv) v = 255 - v; d[i] = d[i + 1] = d[i + 2] = v; }
+  mx.putImageData(id, 0, 0); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(MF, 0, 0, W, H);
+  const ink = inv ? '255,255,255' : '0,0,0';
+  for (let i = 0; i < 120; i++) { const a = hash(i * 3 + fr) * TAU, r0 = 220 + hash(i + 7 + fr) * 260, r1 = 1600, w = 2 + hash(i * 5) * 12;
+    ctx.fillStyle = `rgba(${ink},${0.75})`; ctx.beginPath(); ctx.moveTo(c[0] + Math.cos(a) * r0, c[1] + Math.sin(a) * r0); ctx.lineTo(c[0] + Math.cos(a + w / r1) * r1, c[1] + Math.sin(a + w / r1) * r1); ctx.lineTo(c[0] + Math.cos(a - w / r1) * r1, c[1] + Math.sin(a - w / r1) * r1); ctx.fill(); }
+  ctx.globalCompositeOperation = 'lighter'; glow(ctx, c[0], c[1], 170, rgb, 0.8); ctx.restore();
+}
+// cinematic light pass: darken the world away from a light, then bloom its colour
+export function lightPass(ctx, c, rgb, k = 1, R = 900) {
+  if (k <= 0) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = clamp(k, 0, 1);
+  ctx.fillStyle = rg(ctx, c[0], c[1], R * 0.15, R * 1.5, [[0, 'rgb(255,255,255)'], [0.5, 'rgb(150,150,170)'], [1, 'rgb(45,45,60)']]); ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = rg(ctx, c[0], c[1], 0, R, [[0, `rgba(${rgb},.55)`], [0.4, `rgba(${rgb},.18)`], [1, `rgba(${rgb},0)`]]); ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
 // lines being sucked into a point (Blue)

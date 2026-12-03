@@ -5,7 +5,7 @@ import { k, prep, sampleK, rig } from './rig.js';
 import { initBG, drawSky, drawFar, drawMid, drawGround, addDecal, BUILD, HZW, mk } from './bg5.js';
 import * as F from './fx5.js';
 const W = 1080, H = 1920;
-export const HOLDS = [[6.75, 5], [19.15, 4], [32.95, 6], [41.1, 5], [43.95, 4], [44.2, 8], [50.08, 6]];
+export const HOLDS = [[6.75, 5], [12.55, 4], [12.95, 4], [13.5, 4], [14.7, 4], [15.0, 5], [19.15, 4], [32.95, 6], [41.1, 5], [43.95, 4], [44.2, 8], [50.08, 6]];
 export function sOf(t) { let acc = 0; for (const [h, n] of HOLDS) { const tr = h + acc; if (t < tr) return { s: t - acc, hold: null }; if (t < tr + n / 60) return { s: h, hold: h, hAge: t - tr }; acc += n / 60; } return { s: t - acc, hold: null }; }
 const PH = ['punch', { hF: [150, -55] }];
 const CH = ['cross', { hB: [150, -45] }];
@@ -21,7 +21,14 @@ SKk.push(k(4.95, 'bagDown', -410, null, 1, 'io'), k(5.4, 'idle', -400, null, 1, 
   k(9.6, ['stance', { lean: -16 }], -330, null, 1, 'o'));
 walk(SKk, 9.6, 10.45, -330, -250, 1, 0.42);
 SKk.push(k(10.6, 'swat', -250, null, 1, 'oo'), k(11.0, 'swat', -250), k(11.4, 'stance', -200, null, 1, 'io'), k(12.25, 'stance', -200));
-for (let i = 0, t = 12.3; t < 16.8; i++, t += 0.075) SKk.push(k(t, i % 2 ? CH : PH, -200 + (i % 2) * 6, null, 1, 'oo'));
+// ---- cinematic exchange (5 clashes against Infinity) ----
+SKk.push(k(12.32, 'dash', -260, null, 1, 'i'), k(12.55, PH, -240, null, 1, 'oo'), k(12.7, PH, -238),
+  k(12.72, 'airWind', -170, null, -1, 'o'), k(12.95, 'kickHi', -180, null, -1, 'oo'), k(13.08, 'kickHi', -182),
+  k(13.2, 'jump', -420, -420, 1, 'o'), k(13.5, 'airKick', -560, -860, 1, 'oo'), k(13.72, 'airKick', -564, -870),
+  k(13.95, 'hurtAir', -820, -560, 1, 'o'), k(14.18, 'land', -950, null, 1, 'i'), k(14.32, 'skid', -980, null, 1, 'o'),
+  k(14.45, 'lunge', -800, null, 1, 'i'), k(14.58, 'dash', -350, null, 1, 'l'), k(14.7, 'upper', -230, null, 1, 'oo'), k(14.86, 'upper', -228),
+  k(15.0, CH, -250, null, 1, 'oo'), k(15.15, CH, -252), k(15.3, 'skid', -200, null, 1, 'o'));
+for (let i = 0, t = 15.38; t < 16.8; i++, t += 0.075) SKk.push(k(t, i % 2 ? CH : PH, -200 + (i % 2) * 6, null, 1, 'oo'));
 SKk.push(k(17.0, 'stance', -200, null, 1, 'io'), k(17.6, 'idle', -205, null, 1, 'io'), k(19.0, 'idle', -205),
   k(19.15, 'hurt', -240, null, 1, 'oo'), k(19.7, 'hurtAir2', -1650, -520, 1, 'o'), k(22.2, 'walkB', -1350, null, 1, 's'));
 walk(SKk, 22.2, 24.0, -1350, -900, 1, 0.32);
@@ -37,7 +44,9 @@ let SAI;
 // ---------- GOJO ----------
 const GOJ = prep([
   k(0, 'pockets', 330, null, -1), k(2.39, 'pockets', 330), k(2.4, 'gFloat', 330, -1700, -1, 's'), k(3.75, 'gFloat', 330, -420, -1, 'o'), k(3.95, 'pockets', 330, null, -1, 'io'),
-  k(8.9, 'pockets', 330), k(9.15, 'sign', 330, null, -1, 'o'), k(10.9, 'sign', 330), k(11.2, 'pockets', 330, null, -1, 'io'),
+  k(8.9, 'pockets', 330), k(9.15, 'sign', 330, null, -1, 'o'), k(10.9, 'sign', 330), k(11.2, 'pockets', 330, null, -1, 'io'), k(12.3, 'pockets', 330), k(12.5, 'palm', 330, null, -1, 'oo'), k(12.7, 'palm', 330),
+  k(12.71, 'palm', -620, null, 1, 's'), k(13.08, 'palm', -620), k(13.09, 'float', -120, -900, -1, 's'), k(13.45, 'palm', -120, -900, -1, 'o'), k(13.8, 'palm', -110, -900, -1, 'oo'), k(14.25, 'float', -110, -900),
+  k(14.26, 'block', 330, null, -1, 's'), k(14.95, 'palm', 330, null, -1, 'o'), k(15.25, 'palm', 330), k(15.5, 'pockets', 330, null, -1, 'io'),
   k(17.5, 'pockets', 330), k(17.8, 'gPoint', 330, null, -1, 'o'), k(19.3, 'gPoint', 330), k(19.8, 'pockets', 330, null, -1, 'io'),
   k(28.0, 'pockets', 330), k(28.4, 'gTwin', 330, null, -1, 'o'), k(31.6, ['gTwin', { hF: [160, -40], hB: [160, -20], lean: 10 }], 330, null, -1, 'oo'), k(32.4, 'gTwin', 330),
   k(34.4, 'pockets', 330, null, -1, 'io'), k(35.1, 'pockets', 330), k(35.4, 'sign', 330, null, -1, 'o'), k(37.2, 'sign', 330), k(37.6, 'pockets', 330, null, -1, 'io'),
@@ -62,11 +71,17 @@ const CAM = [
   [8.3, 0, -600, 0.85, 's'], [8.9, 0, -600, 0.86, 'l'],
   [8.9, -300, -640, 0.6, 's'], [10.5, -220, -630, 0.7, 'l'],
   [10.5, -80, -620, 0.95, 's'], [12.0, -40, -620, 0.9, 'l'],
-  [12.0, 0, -600, 0.85, 's'], [12.8, 0, -600, 0.88, 'l'],
-  [12.8, -30, -690, 1.3, 's'], [13.8, -10, -690, 1.42, 'l'],
-  [13.8, 700, -760, 0.42, 's'], [15.2, 820, -760, 0.45, 'l'],
-  [15.2, 330, -740, 1.9, 's'], [16.0, 330, -740, 2.0, 'l'],
-  [16.0, 250, -650, 0.55, 's'], [17.6, 200, -640, 0.6, 'l'],
+  [12.0, 0, -600, 0.85, 's'], [12.3, 0, -600, 0.86, 'l'],
+  [12.3, -150, -660, 0.85, 's'], [12.55, 90, -720, 1.25, 'oo'], [12.7, 90, -720, 1.32, 'l'],
+  [12.7, -300, -660, 0.8, 's'], [12.95, -400, -740, 1.2, 'oo'], [13.08, -400, -740, 1.26, 'l'],
+  [13.08, -330, -560, 0.55, 's'], [13.5, -330, -920, 0.95, 'o'], [13.75, -330, -920, 1.0, 'l'],
+  [13.75, -500, -720, 0.6, 's'], [14.32, -600, -640, 0.56, 'o'],
+  [14.32, -450, -640, 0.6, 's'], [14.7, 100, -820, 1.15, 'oo'], [14.86, 100, -810, 1.2, 'l'],
+  [14.86, 60, -760, 1.25, 's'], [15.0, 70, -770, 1.42, 'oo'], [15.3, 70, -770, 1.48, 'l'],
+  [15.3, -30, -690, 1.3, 's'], [15.9, -10, -690, 1.42, 'l'],
+  [15.9, 700, -760, 0.42, 's'], [16.4, 820, -760, 0.45, 'l'],
+  [16.4, 330, -740, 1.9, 's'], [17.0, 330, -740, 2.0, 'l'],
+  [17.0, 250, -650, 0.55, 's'], [17.6, 200, -640, 0.6, 'l'],
   [17.6, 230, -720, 1.3, 's'], [19.0, 220, -720, 1.5, 'l'],
   [19.0, 0, -620, 0.7, 's'], [19.15, 0, -620, 0.7], [19.7, -1050, -700, 0.5, 'o'], [20.3, -1050, -700, 0.5], [22.0, 150, -650, 0.6, 'io'],
   [22.0, -1000, -650, 0.55, 's'], [22.85, -820, -650, 0.57, 'io'], [22.85, -600, -700, 1.55, 's'], [23.65, -610, -705, 1.68, 'l'], [23.65, -900, -650, 0.6, 's'], [24.2, -760, -650, 0.6, 'io'],
@@ -99,10 +114,10 @@ function camAt(s) {
   const a = CAM[i], b = CAM[i + 1]; if (!b || b[4] === 's' || b[0] === a[0]) return { x: a[1], y: a[2], z: a[3] };
   const u = EASE[b[4] || 'io'](clamp((s - a[0]) / (b[0] - a[0]), 0, 1)); return { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u) };
 }
-const SHAKES = [[6.75, 10, 8], [10.75, 16, 6], [19.15, 40, 4], [19.7, 30, 3], [26.62, 18, 3], [32.95, 55, 2.6], [41.1, 30, 4], [43.95, 30, 6], [44.2, 75, 2.2], [50.08, 22, 5], [3.8, 6, 8]];
+const SHAKES = [[12.55, 26, 6], [12.95, 26, 6], [13.5, 30, 6], [13.95, 18, 6], [14.7, 30, 6], [15.0, 40, 5], [6.75, 10, 8], [10.75, 16, 6], [19.15, 40, 4], [19.7, 30, 3], [26.62, 18, 3], [32.95, 55, 2.6], [41.1, 30, 4], [43.95, 30, 6], [44.2, 75, 2.2], [50.08, 22, 5], [3.8, 6, 8]];
 function shakeAt(s, t) {
   let a = 0; for (const [s0, A, d] of SHAKES) if (s >= s0) a += A * Math.exp(-(s - s0) * d);
-  if (s > 12.3 && s < 16.8) a += 9; if (s > 42.4 && s < 43.75) a += (s - 42.4) * 12; if (s > 26.62 && s < 27.6) a += 4;
+  if (s > 15.38 && s < 16.8) a += 9; if (s > 42.4 && s < 43.75) a += (s - 42.4) * 12; if (s > 26.62 && s < 27.6) a += 4;
   return [noise1(t * 37) * a, noise1(t * 41 + 9) * a];
 }
 // ---------- TEXT [s, str, y, size, dur, opts] ----------
@@ -111,7 +126,7 @@ const TXT = [
   [3.95, 'GOJO SATORU', 1540, 54, 1.0, { rot: 0, col: '#9fdcff' }], [4.95, 'SAITAMA', 1540, 60, 1.0, { rot: 0, col: '#ffd447' }],
   [7.45, 'INFINITY', 360, 130, 0.85, { col: '#bfe9ff', col2: '#2a7bff' }],
   [9.2, 'BLUE', 360, 150, 1.0, { col: '#bfe9ff', col2: '#2a7bff' }],
-  [12.3, 'CONSECUTIVE', 300, 96, 1.4, { col: '#fff', shake: 1 }], [12.4, 'NORMAL PUNCHES', 410, 96, 1.3, { col: '#ffd447', col2: '#ff5a1f', shake: 1 }],
+  [15.32, 'CONSECUTIVE', 300, 96, 1.4, { col: '#fff', shake: 1 }], [15.42, 'NORMAL PUNCHES', 410, 96, 1.3, { col: '#ffd447', col2: '#ff5a1f', shake: 1 }],
   [18.0, 'REVERSAL:', 300, 90, 1.0, { col: '#fff' }], [18.1, 'RED', 420, 170, 1.0, { col: '#ffb0a0', col2: '#ff2020' }],
   [23.7, '...ow.', 1560, 70, 0.8, { rot: 0, col: '#fff' }], [22.9, 'WAIT...', 330, 90, 0.75, { col: '#fff' }], [23.0, 'IS THIS WANO?', 450, 84, 0.65, { col: '#9be38f', col2: '#2f8f3a' }],
   [26.7, 'SERIOUS', 300, 130, 1.0, { col: '#fff', shake: 1 }], [26.8, 'MODE', 430, 130, 0.9, { col: '#ffd447', col2: '#ff5a1f', shake: 1 }],
@@ -159,6 +174,9 @@ const nz = v => norm(v);
 const LS0 = { key: nz([-0.75, -0.66]), keyC: 'rgba(255,150,70,.95)', rimB: nz([0.95, -0.3]), rimBC: 'rgba(110,190,255,.85)', shadeK: 0.6 };
 const LG0 = { key: nz([-0.9, -0.45]), keyC: 'rgba(255,150,80,.4)', rimB: nz([0.85, -0.5]), rimBC: 'rgba(120,215,255,.6)', shadeK: 0.6 };
 const LPUR = { key: nz([-0.3, -0.9]), keyC: 'rgba(220,140,255,.9)', rimB: nz([0.9, -0.3]), rimBC: 'rgba(150,90,255,.9)', shadeK: 0.6 };
+const LBLU = { key: nz([-0.9, -0.4]), keyC: 'rgba(120,200,255,.95)', rimB: nz([-0.9, -0.2]), rimBC: 'rgba(90,170,255,1)', shadeK: 0.62 };
+const LBLU2 = { key: nz([0.8, -0.6]), keyC: 'rgba(190,230,255,.9)', rimB: nz([0.9, -0.3]), rimBC: 'rgba(120,200,255,1)', shadeK: 0.58 };
+const LRED = { key: nz([-0.7, -0.5]), keyC: 'rgba(255,120,90,.95)', rimB: nz([-0.9, 0.1]), rimBC: 'rgba(255,60,40,1)', shadeK: 0.62 };
 const LVOID = { key: nz([-0.3, -0.9]), keyC: 'rgba(255,255,255,.55)', rimB: nz([0.9, -0.2]), rimBC: 'rgba(200,225,255,.95)', shadeK: 0.7 };
 // ---------- state at story time s ----------
 function stateAt(s, t) {
@@ -170,10 +188,10 @@ function stateAt(s, t) {
 // ---------- world FX helpers ----------
 function fistTip(J) { const d = norm(sub(J.haN, J.elN)); return add(J.haN, mul(d, 30)); }
 function barrage(ctx, s, t, Js, Jg) {
-  if (s < 12.3 || s > 16.85) return;
+  if (s < 15.38 || s > 16.85) return;
   const R = rng(77); const wallX = Jg.hip[0] - 150;
   for (let i = 0; i < 260; i++) {
-    const t0 = 12.3 + i * 0.0172 + R() * 0.02, y = -840 + R() * 380, x0 = -150 + R() * 60, life = 0.13;
+    const t0 = 15.38 + i * 0.0172 * 0.32 + R() * 0.02, y = -840 + R() * 380, x0 = -150 + R() * 60, life = 0.13;
     const age = s - t0; if (age < 0 || age > life) continue;
     const u = clamp(age / 0.05, 0, 1); const x = lerp(x0, wallX - 30, 1 - Math.pow(1 - u, 3)); const p = [x, y];
     F.smear(ctx, [x0 - 120, y], p, 30, '255,200,160', 0.8 * (1 - age / life));
@@ -183,7 +201,7 @@ function barrage(ctx, s, t, Js, Jg) {
     if (u >= 1) { glow(ctx, wallX, y, 70, '120,200,255', 0.5 * (1 - age / life)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(180,230,255,${0.8 * (1 - age / life)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(wallX, y, 14 + age * 300, 30 + age * 500, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
   }
   // pressure waves passing around Gojo into the city
-  for (let w = 0; w < 14; w++) { const t0 = 12.6 + w * 0.3, age = s - t0; if (age < 0 || age > 0.5) continue; const u = age / 0.5, r = 200 + 1400 * (1 - Math.pow(1 - u, 3));
+  for (let w = 0; w < 14; w++) { const t0 = 15.5 + w * 0.1, age = s - t0; if (age < 0 || age > 0.5) continue; const u = age / 0.5, r = 200 + 1400 * (1 - Math.pow(1 - u, 3));
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,220,190,${0.6 * (1 - u)})`; ctx.lineWidth = 18 * (1 - u) + 2; ctx.beginPath(); ctx.ellipse(Jg.hip[0], -560, r, r * 1.3, 0, -1.0, 1.0); ctx.stroke(); ctx.restore(); }
 }
 function drawField(ctx, s, t, Jg, a) { if (a <= 0) return; F.field(ctx, [Jg.hip[0] - 10, Jg.hip[1] - 230], 230, 470, t, a); }
@@ -194,7 +212,7 @@ function purple(ctx, s, t, Jg) {
     const g = clamp((s - 28.4) / 0.6, 0, 1); const m = clamp((s - 29.0) / 1.6, 0, 1); const em = EASE.io(m);
     const pb = mix(add(Jg.haN, [-30, -20]), add(M, [Math.cos(s * 8) * 60 * (1 - em), Math.sin(s * 8) * 60 * (1 - em)]), em);
     const pr = mix(add(Jg.haF, [-30, -20]), add(M, [-Math.cos(s * 8) * 60 * (1 - em), -Math.sin(s * 8) * 60 * (1 - em)]), em);
-    F.orb(ctx, pb, 85 * g, 'blue', t); F.orb(ctx, pr, 85 * g, 'red', t);
+    F.orb(ctx, pb, 85 * g, 'blue', t); F.orb(ctx, pr, 85 * g, 'red', t); LIGHTS.push([mix(pb, pr, 0.5), em > 0.8 ? '200,120,255' : '170,120,220', 0.75 * g, 1100]);
     if (m > 0.85) glow(ctx, M[0], M[1], 300 * (m - 0.85) / 0.15, '220,150,255', 0.8);
     return;
   }
@@ -207,11 +225,11 @@ function purple(ctx, s, t, Jg) {
   // trench (purple erases ground) while travelling
   if (s > 31.6) { const xe = s > 32.95 ? -280 : p[0]; ctx.save(); ctx.fillStyle = 'rgba(5,3,10,.9)'; ctx.beginPath(); ctx.ellipse((M[0] + xe) / 2, 30, Math.abs(M[0] - xe) / 2 + 60, 40, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(200,120,255,.5)'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
-  F.orb(ctx, p, r, 'purple', t);
+  F.orb(ctx, p, r, 'purple', t); LIGHTS.push([p, '190,90,255', 1, 1500]);
   if (s > 31.6 && s < 32.95) F.debris(ctx, [p[0], 0], (s - 31.6) % 0.5, 300 + Math.floor((s - 31.6) / 0.5), 8, 1, -1300, 0.6, 0.5);
 }
 function blueOrb(ctx, s, t) {
-  if (s < 9.2 || s > 11.1) return; const p = [-760, -620];
+  if (s < 9.2 || s > 11.1) return; const p = [-760, -620]; LIGHTS.push([p, '60,150,255', s < 10.75 ? clamp((s - 9.2) / 0.4, 0, 1) * 0.85 : 0.85 * (1 - (s - 10.75) / 0.35), 1100]);
   if (s < 10.75) { const g = clamp((s - 9.2) / 0.4, 0, 1); F.suck(ctx, p, t, g, 650); F.orb(ctx, p, 120 * g, 'blue', t);
     // debris sucked in
     const R = rng(12); for (let i = 0; i < 18; i++) { const ph = ((s - 9.2) * (0.6 + R()) + R()) % 1; const an = R() * TAU, d = 650 * (1 - ph); const x = p[0] + Math.cos(an) * d, y = p[1] + Math.sin(an) * d * 0.7; ctx.fillStyle = '#2d2633'; ctx.beginPath(); ctx.arc(x, y, 5 + R() * 10, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); }
@@ -220,12 +238,22 @@ function blueOrb(ctx, s, t) {
 function redShot(ctx, s, t, Jg, Js) {
   if (s < 17.8 || s > 19.6) return;
   const tip = add(Jg.haN, [-30, -6]);
-  if (s < 19.0) { const g = clamp((s - 17.8) / 1.0, 0, 1); F.orb(ctx, tip, 26 + 40 * g, 'red', t); F.suck(ctx, tip, t, g * 0.6, 300); return; }
+  if (s < 19.0) { const g = clamp((s - 17.8) / 1.0, 0, 1); LIGHTS.push([tip, '255,60,40', g * 0.8, 800]); F.orb(ctx, tip, 26 + 40 * g, 'red', t); F.suck(ctx, tip, t, g * 0.6, 300); return; }
   const u = clamp((s - 19.0) / 0.15, 0, 1); const tgt = [-200, -640]; const p = mix(tip, tgt, EASE.i(u));
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,60,50,.85)'; ctx.lineWidth = 120 * (1 - (s - 19.15) / 0.45 * (s > 19.15)); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,230,220,.95)'; ctx.lineWidth *= 0.35; ctx.stroke(); ctx.restore();
-  F.orb(ctx, p, 90, 'red', t);
+  F.orb(ctx, p, 90, 'red', t); LIGHTS.push([p, '255,60,40', 0.9, 1100]);
 }
+// ---- clash points [s, x, y, scale, rgb] ----
+const CLASH = [[12.55, 120, -700, 1.2, '150,220,255'], [12.95, -420, -830, 1.1, '150,220,255'], [13.5, -330, -1000, 1.3, '150,220,255'], [13.8, -300, -950, 0.9, '120,170,255'], [14.7, 110, -880, 1.3, '255,220,170'], [15.0, 115, -720, 1.6, '255,240,220']];
+function clashFX(ctx, s, t) {
+  CLASH.forEach(([c, x, y, sc, rgb], i) => { const age = s - c; if (age < -0.02 || age > 1.2) return;
+    F.impact(ctx, x, y, age, sc, rgb, 50 + i); F.sparks(ctx, x, y, age, 40, 60 + i, '255,230,190', 1300, 700, sc); F.sparks(ctx, x, y, age, 24, 70 + i, rgb, 900, 200, sc);
+    F.shock(ctx, [x, y], age, 520 * sc, rgb, 1, 0.4, 30); F.ripple(ctx, [x, y], t, clamp(1 - age / 0.6, 0, 1), 150 * sc);
+    if (age < 0.6) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; F.glassCracks(ctx, [x, y], clamp(age / 0.08, 0, 1) * (1 - age / 0.6), 90 + i, 'rgba(180,235,255,.9)', 9, 260 * sc); ctx.restore(); }
+    LIGHTS.push([[x, y], rgb, clamp(1 - age / 0.5, 0, 1) * 0.9, 700 * sc]); });
+}
+let LIGHTS = [];
 // destroyed building fireballs (screen space, after drawMid)
 function buildingFX(ctx, s, t) {
   for (const b of BUILD) { const age = s - b.td; if (age < 0 || age > 1.6 || b._sx == null) continue; const x = b._sx, y = b._sy, sc = b._sc;
@@ -234,7 +262,7 @@ function buildingFX(ctx, s, t) {
 }
 // ---------- the city scene ----------
 function cityScene(ctx, s, t, cam, st, opt = {}) {
-  const { Js, Jg } = st; const z = cam.z;
+  const { Js, Jg } = st; const z = cam.z; LIGHTS = [];
   const toS = p => [540 + (p[0] - cam.x) * z, 1100 + (p[1] - cam.y) * z];
   const hzS = toS([0, HZW])[1]; const sk = 1 + (z - 1) * 0.3;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -252,7 +280,7 @@ function cityScene(ctx, s, t, cam, st, opt = {}) {
   if (s >= 4.95 && s < 55.0) drawBag(ctx, [BAG[0], -112], LS0, t);
   // Gojo aura + field
   if (!opt.noGojo) {
-    const fa = s < 44.0 ? 0.35 + (s > 12.3 && s < 16.85 ? 0.5 : 0) + (s > 6.75 && s < 7.6 ? 0.5 : 0) : 0;
+    const fa = s < 44.0 ? 0.35 + (s > 12.3 && s < 16.85 ? 0.6 : 0) + (s > 6.75 && s < 7.6 ? 0.5 : 0) : 0;
     drawField(ctx, s, t, Jg, fa);
     if (Jg.hip[1] > -600) contact(ctx, gx, 6, 210, 0.75);
     if (s < 44.2) F.floatRocks(ctx, [gx, -60], t, s > 26.62 ? 0.4 : 0.8, 12, 10, 380, 1);
@@ -261,9 +289,9 @@ function cityScene(ctx, s, t, cam, st, opt = {}) {
   if (s > 26.62 && s < 37.0 && !opt.noSai) { F.floatRocks(ctx, [sx, -40], t, clamp((s - 26.62) / 0.8, 0, 1), 33, 14, 420, 1.3); glow(ctx, sx, -500, 520, '255,170,60', 0.25); }
   if (s > 42.4 && s < 43.75) { const a = clamp((s - 42.4) / 1.2, 0, 1); glow(ctx, sx, -480, 700, '255,170,60', 0.5 * a); F.floatRocks(ctx, [sx, -30], t, a, 44, 20, 520, 1.5); }
   // characters
-  const sai = () => { if (opt.noSai || (s > 19.7 && s < 22.2)) return; drawSaitama(ctx, Js, s > 30 && s < 34 ? LPUR : LS0, t); };
+  const sai = () => { if (opt.noSai || (s > 19.7 && s < 22.2)) return; drawSaitama(ctx, Js, s > 30 && s < 34 ? LPUR : (s > 9.2 && s < 10.9) ? LBLU : (s > 12.3 && s < 15.3) ? LBLU2 : LS0, t); };
   const goj = () => { if (opt.noGojo || s >= 53.6) return; const squash = s >= 44.2 && s < 44.33; if (squash) { ctx.save(); ctx.translate(Jg.head[0], Jg.head[1]); ctx.scale(0.8, 1.15); ctx.rotate(0.2); ctx.translate(-Jg.head[0], -Jg.head[1]); }
-    drawGojo(ctx, Jg, s > 28.4 && s < 34 ? LPUR : LG0, t); if (squash) ctx.restore(); };
+    drawGojo(ctx, Jg, s > 28.4 && s < 34 ? LPUR : (s > 17.8 && s < 19.4) ? LRED : LG0, t); if (squash) ctx.restore(); };
   if (s > 44.21 && s < 47.6) { sai(); goj(); } else { goj(); sai(); }
   if (s >= 22.0 && s < 24.7) { const Z = sampleK(ZOR, s); const Jz = rig(Z, { hr: 80, look: s > 22.95 && s < 23.7 ? 1 : 0 }); contact(ctx, Jz.hip[0], 6, 200, 0.7); drawZoro(ctx, Jz, LS0, t); }
   // world FX
@@ -275,6 +303,7 @@ function cityScene(ctx, s, t, cam, st, opt = {}) {
   blueOrb(ctx, s, t);
   if (s > 9.4 && s < 10.75) { F.debris(ctx, [Js.hip[0], 0], (s - 9.4) % 0.4, 900 + Math.floor((s - 9.4) / 0.4), 6, 0.8, -900, 0.6, 0.4, -900); }
   barrage(ctx, s, t, Js, Jg);
+  clashFX(ctx, s, t);
   redShot(ctx, s, t, Jg, Js);
   F.shock(ctx, [-200, -560], s - 19.15, 420, '255,120,100', 1, 0.4, 30);
   F.dust(ctx, [-1650, 0], s - 19.7, 21, 18, 2.4, 3.2, [110, 90, 90]); F.debris(ctx, [-1650, -200], s - 19.7, 22, 20, 1.5, -1400, 1.4, 1.8);
@@ -294,6 +323,9 @@ function cityScene(ctx, s, t, cam, st, opt = {}) {
   if (s >= 47.6 && s < 48.6) F.smear(ctx, [Jg.hip[0] + 700, Jg.hip[1] - 300], [Jg.hip[0], Jg.hip[1] - 200], 120, '150,210,255', 0.4);
   if (s >= 48.85 && s < 51.2) { const g = clamp((s - 48.85) / 0.8, 0, 1); F.orb(ctx, add(mix(Jg.haN, Jg.haF, 0.5), [-60, -10]), 110 * g * (s > 51.0 ? 1 - (s - 51.0) / 0.2 : 1), 'purple', t); }
   if (s >= 47.6 && s < 53.6) F.floatRocks(ctx, [gx, -100], t, 0.6, 91, 10, 360, 1);
+  // cinematic light pass
+  for (const [p, rgb, kk, R] of LIGHTS) F.lightPass(ctx, toS(p), rgb, kk * 0.8, R * z);
+  ctx.setTransform(z, 0, 0, z, 540 - cam.x * z, 1100 - cam.y * z);
   // ending ash
   return toS;
 }
@@ -363,7 +395,8 @@ export function render(ctx, t) {
   else cityScene(ctx, s, t, cam, st);
   // ---- screen FX ----
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (s > 12.3 && s < 16.8) F.speedLines(ctx, 540, 900, t, 0.5, '255,255,255', 380, 60);
+  if (s > 15.38 && s < 16.8) F.speedLines(ctx, 540, 900, t, 0.5, '255,255,255', 380, 60);
+  if (s > 12.3 && s < 15.3) F.speedLines(ctx, 540, 900, t, 0.35, '200,230,255', 420, 50);
   if ((s > 43.7 && s < 44.25) || (s > 6.5 && s < 6.8) || (s > 49.95 && s < 50.1)) F.dashLines(ctx, t, 0.8);
   if (s > 42.6 && s < 43.75) F.speedLines(ctx, 540, 1000, t, clamp((s - 42.6), 0, 1) * 0.7, '255,210,150', 300, 70);
   if (s > 44.2 && s < 45.2) F.speedLines(ctx, 540, 900, t, 1 - (s - 44.2), '255,255,255', 200, 110);
@@ -374,6 +407,8 @@ export function render(ctx, t) {
   // impact frames
   if (hold != null) { const fr = Math.floor(hAge * 60 + 0.01);
     if ([19.15, 32.95, 44.2, 6.75].includes(hold) && fr < 2) F.invert(ctx, 1);
+    const cl = CLASH.find(c => c[0] === hold); if (cl && fr < 3) { const cs = [540 + (cl[1] - cam.x) * cam.z, 1100 + (cl[2] - cam.y) * cam.z]; F.mangaFrame(ctx, cs, fr, cl[4]); }
+    if ([19.15, 32.95, 44.2].includes(hold) && fr >= 2 && fr < 4) { const cs = [540, 900]; F.mangaFrame(ctx, cs, fr + 1, hold === 19.15 ? '255,60,40' : hold === 32.95 ? '200,120,255' : '255,220,150'); }
     if (hold === 44.2 && fr >= 2 && fr < 4) F.flash(ctx, 0.85);
     if (hold === 41.1 && fr < 2) F.flash(ctx, 0.9);
     if (hold === 50.08 && fr < 1) F.flash(ctx, 1); }
