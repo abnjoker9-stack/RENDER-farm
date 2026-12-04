@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {init,render} from './story8.js';
+(async()=>{try{
+ const f=new FontFace('MB','url(Montserrat-Black.ttf)');await f.load();document.fonts.add(f);
+ init();const ctx=document.getElementById('c').getContext('2d',{willReadFrequently:false});
+ window.renderAt=(fr)=>{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';render(ctx,fr/60);};
+ window.ready=true;}catch(e){window.err=String(e.stack||e);}})();
+</script></body></html>
